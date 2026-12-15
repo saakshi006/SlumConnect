@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2 class="mb-4">Dashboard <small class="text-muted">Welcome, {{ user.username }}!</small></h2>
+
+<!-- Charts Summary -->
+<div class="row mb-4">
+    <!-- 1. System Overview -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-header font-weight-bold">System Overview</div>
+            <div class="card-body text-center">
+                {% if chart_overview %}
+                    <img src="data:image/png;base64,{{ chart_overview }}" class="img-fluid" alt="System Overview">
+                {% else %}
+                    <p>No data available.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Top Skills -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-header font-weight-bold">Top Skills in Demand</div>
+            <div class="card-body text-center">
+                {% if chart_skills %}
+                    <img src="data:image/png;base64,{{ chart_skills }}" class="img-fluid" alt="Top Skills">
+                {% else %}
+                    <p>No data available.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <!-- 3. Match Quality -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-header font-weight-bold">Match Quality Distribution</div>
+            <div class="card-body text-center">
+                {% if chart_match_quality %}
+                    <img src="data:image/png;base64,{{ chart_match_quality }}" class="img-fluid" alt="Match Quality">
+                {% else %}
+                    <p>No data available (No jobs taken yet).</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Jobs Taken -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-header font-weight-bold">Jobs Taken by Employees</div>
+            <div class="card-body text-center">
+                {% if chart_jobs_taken %}
+                    <img src="data:image/png;base64,{{ chart_jobs_taken }}" class="img-fluid" alt="Jobs Taken">
+                {% else %}
+                    <p>No data available.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Role Specific Actions / Activity -->
+    <div class="col-md-12 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                {% if user.role == 'employer' %}
+                    My Recent Jobs
+                {% elif user.role == 'employee' %}
+                    Recommended Actions
+                {% else %}
+                    Admin Actions
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% if user.role == 'employer' %}
+                    {% if my_jobs %}
+                        <div class="list-group">
+                            {% for job in my_jobs %}
+                                <a href="{% url 'update_job' job.pk %}" class="list-group-item list-group-item-action">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h5 class="mb-1">{{ job.title }}</h5>
+                                        <small>{{ job.created_at|date:"M d" }}</small>
+                                    </div>
+                                    <p class="mb-1">{{ job.location }}</p>
+                                </a>
+                            {% endfor %}
+                        </div>
+                        <div class="mt-3">
+                            <a href="{% url 'job_list' %}" class="btn btn-outline-primary btn-sm">View All My Jobs</a>
+                        </div>
+                    {% else %}
+                        <p class="card-text">You haven't posted any jobs yet.</p>
+                        <a href="{% url 'create_job' %}" class="btn btn-success">Post a Job</a>
+                    {% endif %}
+                
+                {% elif user.role == 'employee' %}
+                    <div class="d-grid gap-2">
+                        {% if not user.employee_profile %}
+                            <div class="alert alert-warning">
+                                You haven't created your profile yet!
+                            </div>
+                            <a href="{% url 'create_employee_profile' %}" class="btn btn-primary">Create Profile</a>
+                        {% else %}
+                            <a href="{% url 'update_employee_profile' %}" class="btn btn-outline-primary">Update Profile</a>
+                            <a href="{% url 'matching_jobs' %}" class="btn btn-success">View Matching Jobs</a>
+                        {% endif %}
+                    </div>
+                
+                {% elif user.role == 'admin' %}
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'employee_list' %}" class="btn btn-outline-primary">Manage Employees</a>
+                        <a href="{% url 'employer_list' %}" class="btn btn-outline-success">Manage Employers</a>
+                        <a href="{% url 'job_list' %}" class="btn btn-outline-warning">Manage Jobs</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
