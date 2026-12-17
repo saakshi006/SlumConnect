@@ -13,7 +13,7 @@ import matplotlib
 matplotlib.use('Agg')
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_agg import FigureCanvasAgg as FigureCanvas
-import matplotlib.pyplot as plt # Needed for style and dates/ticker locators often reside here
+import matplotlib.pyplot as plt
 import pandas as pd
 import numpy as np
 import io
@@ -32,6 +32,7 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         buffer.seek(0)
         image_png = buffer.getvalue()
         buffer.close()
+        plt.close(fig)
         graphic = base64.b64encode(image_png).decode('utf-8')
         return graphic
 
